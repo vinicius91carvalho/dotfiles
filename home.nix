@@ -47,6 +47,10 @@
     wget
     postgresql
 
+    # The `go install` copy in ~/go/bin (2.12.2) cannot read Go 1.27.3's export
+    # data, so lint never ran on a work repo; 2.14.0 from nixpkgs does.
+    golangci-lint
+
     # Patched font with icon glyphs. The nvim UI (file icons, statusline
     # separators) and starship both need a Nerd Font to render properly.
     nerd-fonts.hack
