@@ -119,6 +119,12 @@ in
   home.file.".codex/AGENTS.md".source =
     config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/AGENTS.md";
 
+  home.file.".gemini/AGENTS.md".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/AGENTS.md";
+
+  home.file.".gemini/antigravity-cli/statusline.sh".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/.config/agy/statusline.sh";
+
   ##########################################################################
   # ~/.codex/config.toml: merged, not linked
   #
@@ -208,6 +214,10 @@ in
   home.activation.claudeMcpServers = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     mergeMcpServers() {
       local target="$1"
+      local filter="''${2:-}"
+      if [ -z "$filter" ]; then
+        filter='.mcpServers = ((.mcpServers // {}) + $declared[0].mcpServers)'
+      fi
 
       # A file the app has never written yet: start it as an empty object
       # rather than skipping, so a fresh machine gets the servers.
@@ -220,7 +230,7 @@ in
         local merged tmp
         if merged="$(${pkgs.jq}/bin/jq \
              --slurpfile declared ${declaredMcpServers} \
-             '.mcpServers = ((.mcpServers // {}) + $declared[0].mcpServers)' \
+             "$filter" \
              "$target")"; then
           tmp="$(${pkgs.coreutils}/bin/mktemp "$target.hm.XXXXXX")"
           printf '%s\n' "$merged" > "$tmp"
@@ -234,10 +244,11 @@ in
     }
 
     if [ -n "''${DRY_RUN_CMD:-}" ]; then
-      echo "Would merge the declared MCP servers into Claude Code's and the Claude desktop app's config"
+      echo "Would merge the declared MCP servers into Claude Code's, Claude desktop app's and Antigravity's config"
     else
       mergeMcpServers "$HOME/.claude.json"
       mergeMcpServers "$HOME/Library/Application Support/Claude/claude_desktop_config.json"
+      mergeMcpServers "$HOME/.gemini/config/mcp_config.json" '.mcpServers = ((.mcpServers // {}) + ($declared[0].mcpServers | map_values(del(.type))))'
     fi
   '';
 
@@ -269,27 +280,32 @@ in
   ##########################################################################
   home.activation.codexPluginSkills = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     codexSkills="$HOME/.codex/skills"
+    agySkills="$HOME/.gemini/config/skills"
     pluginCache="$HOME/.claude/plugins/cache"
 
-    linkCodexSkill() {
+    linkPluginSkill() {
       local skillDir="$1"
-      local name
+      local name targetDir
       [ -f "$skillDir/SKILL.md" ] || return 0
       name="$(basename "$skillDir")"
-      [ -e "$codexSkills/$name" ] || ln -s "$skillDir" "$codexSkills/$name"
+      for targetDir in "$codexSkills" "$agySkills"; do
+        [ -e "$targetDir/$name" ] || ln -s "$skillDir" "$targetDir/$name"
+      done
     }
 
     if [ -n "''${DRY_RUN_CMD:-}" ]; then
-      echo "Would link the Claude Code plugin skills into $codexSkills"
+      echo "Would link the Claude Code plugin skills into $codexSkills and $agySkills"
     elif [ -d "$pluginCache" ]; then
-      mkdir -p "$codexSkills"
+      for targetDir in "$codexSkills" "$agySkills"; do
+        mkdir -p "$targetDir"
 
-      for link in "$codexSkills"/*; do
-        if [ -L "$link" ]; then
-          case "$(readlink "$link")" in
-            "$pluginCache"/*) rm -f "$link" ;;
-          esac
-        fi
+        for link in "$targetDir"/*; do
+          if [ -L "$link" ]; then
+            case "$(readlink "$link")" in
+              "$pluginCache"/*) rm -f "$link" ;;
+            esac
+          fi
+        done
       done
 
       for manifest in "$pluginCache"/*/*/*/.claude-plugin/plugin.json; do
@@ -303,12 +319,12 @@ in
 
           if [ -n "$declared" ]; then
             while IFS= read -r relative; do
-              linkCodexSkill "$pluginRoot/''${relative#./}"
+              linkPluginSkill "$pluginRoot/''${relative#./}"
             done <<< "$declared"
           else
             for skillFile in "$skillsDir"/*/SKILL.md "$skillsDir"/*/*/SKILL.md; do
               if [ -f "$skillFile" ]; then
-                linkCodexSkill "$(dirname "$skillFile")"
+                linkPluginSkill "$(dirname "$skillFile")"
               fi
             done
           fi
