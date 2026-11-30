@@ -482,16 +482,17 @@ in `~/.orca`, which it manages itself.
 
 Orca finds an agent by looking for that agent's binary name on `PATH` - its
 catalogue maps `omp` to OMP, `claude` to Claude Code, and so on. So an agent
-gets "integrated" with Orca simply by being installed. Three are declared in
+gets "integrated" with Orca simply by being installed. Four are declared in
 `configuration.nix`:
 
 | Agent | Comes from | Binary |
 | --- | --- | --- |
 | Claude Code | `claude-code@latest` cask | `claude` |
 | Codex | `codex` cask | `codex` |
+| Antigravity CLI | `antigravity-cli` cask | `agy` |
 | [OMP](https://omp.sh) | `can1357/tap` formula `omp` | `omp` |
 
-All three are casks or formulae rather than Nix packages, and for the same
+All four are casks or formulae rather than Nix packages, and for the same
 reason: they ship far faster than a nixpkgs release branch can follow.
 `onActivation.upgrade` moves them on every rebuild.
 
@@ -769,17 +770,18 @@ MTP, and what the Apple Neural Engine does and does not buy.
 
 ## Coding agents
 
-Two agents run on this machine - [Claude Code](https://claude.com/claude-code)
-and [Codex](https://developers.openai.com/codex/cli) - and the point of
-`codex.nix` is that they behave the same. One set of instructions, one list of
-MCP servers, one set of skills. Which one I open should not change the answer I
-get.
+Three agents run on this machine - [Claude Code](https://claude.com/claude-code),
+[Codex](https://developers.openai.com/codex/cli) and
+[Antigravity CLI](https://antigravity.google/product/antigravity-cli) - and the
+point of `codex.nix` is that they behave the same. One set of instructions, one
+list of MCP servers, one set of skills. Which one I open should not change the
+answer I get.
 
-| The shared thing | Claude Code | Codex | Claude desktop app |
-| --- | --- | --- | --- |
-| Instructions | `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.md` | from the account |
-| MCP servers | `~/.claude.json` | `~/.codex/config.toml` | `claude_desktop_config.json` |
-| Skills | `~/.claude/skills/` | `~/.codex/skills/` | from the account |
+| The shared thing | Claude Code | Codex | Antigravity CLI | Claude desktop app |
+| --- | --- | --- | --- | --- |
+| Instructions | `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.md` | `~/.gemini/AGENTS.md` | from the account |
+| MCP servers | `~/.claude.json` | `~/.codex/config.toml` | `~/.gemini/config/mcp_config.json` | `claude_desktop_config.json` |
+| Skills | `~/.claude/skills/` | `~/.codex/skills/` | `~/.gemini/config/skills/` | from the account |
 
 The desktop app is half in and half out. Its MCP servers are managed here, and
 its *local agent* sessions are Claude Code, so they read `~/.claude/skills` and
@@ -842,12 +844,31 @@ whatever is in `~/.codex/skills` on first launch. A setting changed in its UI
 is saved and kept, because `config.toml` is merged rather than linked - but
 anything `codex.nix` declares is put back on the next `./rebuild.sh`.
 
+**The `antigravity-cli` binary comes from a Homebrew cask, not from Nix.**
+`nixpkgs-26.05-darwin` does not ship it, and the cask tracks upstream releases
+while disabling `agy`'s self-updater so `./rebuild.sh` manages upgrades. Never
+keep a native-installer `~/.local/bin/agy` beside it: `~/.local/bin` sits before
+`/opt/homebrew/bin` on `PATH` and shadows the cask. Dropping the cask under
+`onActivation.cleanup = "zap"` trashes `~/.gemini/antigravity-cli` (sessions and
+settings).
+
 **One manual step per machine**, because a login cannot be declarative:
 
 ```bash
 codex login     # ChatGPT account or API key, or sign in inside the app
 codex doctor    # config, auth, MCP servers, all in one report
+agy             # Google OAuth sign-in on first launch
+agy mcp list    # should list basic-memory
 ```
+
+To turn on the Nix-linked usage status bar (model, context bar, cost and quota
+timers from `.config/agy/statusline.sh`), run inside `agy`:
+
+```text
+/statusline ~/.gemini/antigravity-cli/statusline.sh
+```
+
+Revert to the built-in bar anytime with `/statusline delete`.
 
 Two things to know about the parity. A brand new skill needs a `./rebuild.sh`
 before Codex lists it, while Claude Code sees it immediately - editing an
@@ -1053,7 +1074,8 @@ the private half ever leaks.
 | --- | --- |
 | Claude Code's own version | The `claude-code@latest` cask tracks upstream's `latest` channel, so `./rebuild.sh` upgrades it; the binary is Nix-declared, its release is not |
 | Codex's own version | Same story: the `codex` cask follows upstream's tarball and `./rebuild.sh` upgrades it. `programs.codex.package = null` so nothing installs a second, older one |
-| Codex's and Claude Code's logins | Account credentials. `codex login`, and Claude Code's own sign-in, once per machine |
+| Antigravity CLI's own version | The `antigravity-cli` cask tracks upstream and disables auto-update so `./rebuild.sh` upgrades it; `nixpkgs-26.05-darwin` does not package it |
+| Codex's, Claude Code's and Antigravity's logins | Account credentials. `codex login`, Claude Code's sign-in and `agy` Google OAuth, once per machine |
 | The desktop app's chat skills | They come from the claude.ai account and sync themselves into `~/Library/Application Support/Claude/`. Only the *local agent* sessions inside the app read `~/.claude/skills` |
 | `~/.claude.json` | Claude Code's own file - project history, trust decisions. `codex.nix` merges the declared MCP servers into it and touches nothing else |
 | OMP's version, accounts and sessions | The tap tracks upstream; logins and sessions are private. Nix owns only the local Qwen profile values applied by `omlxctl profile` |
