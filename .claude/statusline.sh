@@ -19,6 +19,7 @@ C_RED="\033[31m"
 C_MAGENTA="\033[35m"
 C_BLUE="\033[34m"
 C_WHITE="\033[37m"
+C_GRAY="\033[90m"
 
 SEP="${DIM}│${RESET}"
 
@@ -133,6 +134,8 @@ JSON
   printf '%s' "$rendered" | grep -q 'main' || { echo "statusline missing branch: $rendered"; exit 1; }
   printf '%s' "$rendered" | grep -q 'Test Session' || { echo "statusline missing session name: $rendered"; exit 1; }
   printf '%s' "$rendered" | grep -q 'abc-123-def' || { echo "statusline missing session id: $rendered"; exit 1; }
+  printf '%s' "$rendered" | grep -qF '/ 200k' && { echo "statusline must not print context window size: $rendered"; exit 1; }
+  printf '%s' "$rendered" | grep -qF "$(printf '\033[90m░')" || { echo "statusline empty bar cells must be gray: $rendered"; exit 1; }
   ! grep -q 'worktree list' "$tmp_selftest/git.log" || { echo "statusline should skip worktree list for single-worktree repos"; exit 1; }
 
   null_ctx_payload=$(cat <<JSON
@@ -159,7 +162,6 @@ fields=$(printf '%s' "$input" | jq -r '[
   (if (.context_window.used_percentage | type) == "number" then .context_window.used_percentage else "-" end),
   (.context_window.total_input_tokens // 0),
   (.context_window.total_output_tokens // 0),
-  (.context_window.context_window_size // 0),
   (if (.cost.total_cost_usd | type) == "number" then .cost.total_cost_usd else "-" end),
   (if (.rate_limits.five_hour.resets_at | type) == "number" then .rate_limits.five_hour.resets_at else "-" end),
   (if (.rate_limits.five_hour.used_percentage | type) == "number" then .rate_limits.five_hour.used_percentage else "-" end),
@@ -169,7 +171,7 @@ fields=$(printf '%s' "$input" | jq -r '[
   ((.session_name // "") | if . == "" then "-" else . end),
   ((.session_id // "") | if . == "" then "-" else . end)
 ] | @tsv')
-IFS=$'\t' read -r model effort cwd used_pct total_in total_out ctx_size cost five_reset five_pct seven_reset seven_pct monthly_pct session_name session_id <<EOF
+IFS=$'\t' read -r model effort cwd used_pct total_in total_out cost five_reset five_pct seven_reset seven_pct monthly_pct session_name session_id <<EOF
 $fields
 EOF
 [ "$model" = "-" ] && model=""
@@ -202,8 +204,9 @@ ctx_part=""
 if [[ "$used_pct" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
   in_fmt=$(fmt_tokens "$total_in")
   out_fmt=$(fmt_tokens "$total_out")
-  size_fmt=$(fmt_tokens "$ctx_size")
-  ctx_part="$(pct_color "$used_pct")$(make_bar "$used_pct")${RESET} $(color_pct "$used_pct") ${DIM}(${in_fmt}in ${out_fmt}out / ${size_fmt})${RESET}"
+  bar=$(make_bar "$used_pct")
+  bar_full="${bar%%░*}"
+  ctx_part="$(pct_color "$used_pct")${bar_full}${RESET}${C_GRAY}${bar#"$bar_full"}${RESET} $(color_pct "$used_pct") ${DIM}(${in_fmt} in ${out_fmt} out)${RESET}"
 fi
 
 # ── Cost ──────────────────────────────────────────────────────────────────────
