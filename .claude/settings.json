@@ -2,7 +2,7 @@
   "model": "opus[1m]",
   "statusLine": {
     "type": "command",
-    "command": "bash /Users/vinicius91carvalho/.claude/statusline.sh"
+    "command": "bash ~/.dotfiles/.claude/statusline.sh"
   },
   "extraKnownMarketplaces": {
     "harness-engineering": {
