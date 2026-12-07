@@ -74,6 +74,14 @@
       assets: false
   '';
 
+  home.file.".config/fbj-mcp/google-ads/pyproject.toml".source = ./.config/fbj-mcp/google-ads/pyproject.toml;
+  home.file.".config/fbj-mcp/google-ads/uv.lock".source = ./.config/fbj-mcp/google-ads/uv.lock;
+  home.file.".config/fbj-mcp/google-ads/login.py".source = ./.config/fbj-mcp/google-ads/login.py;
+  home.file.".config/fbj-mcp/search-console/pyproject.toml".source = ./.config/fbj-mcp/search-console/pyproject.toml;
+  home.file.".config/fbj-mcp/search-console/uv.lock".source = ./.config/fbj-mcp/search-console/uv.lock;
+  home.file.".config/fbj-mcp/chrome/package.json".source = ./.config/fbj-mcp/chrome/package.json;
+  home.file.".config/fbj-mcp/chrome/package-lock.json".source = ./.config/fbj-mcp/chrome/package-lock.json;
+
   home.file.".local/bin/fbj-meta-ads-mcp" = {
     executable = true;
     text = ''

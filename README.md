@@ -941,6 +941,28 @@ stays local and is rebuilt from the files on each machine.
 
 ---
 
+## Marketing MCP servers
+
+`.config/fbj-mcp/` pins the third-party MCP servers (tool plug-ins for agents)
+that the find-best-job Marketing bot and Muse run. `./rebuild.sh` links the
+lockfiles into `~/.config/fbj-mcp/`. The two Python servers install themselves
+on first start. The Chrome one needs this once per machine and after a lockfile
+change:
+
+```bash
+npm ci --prefix ~/.config/fbj-mcp/chrome
+```
+
+The Google Ads sign-in asks for the `adwords` scope only. `gcloud` refuses a
+sign-in without `cloud-platform`, so use this instead and open the link it
+prints:
+
+```bash
+uv run --frozen --project ~/.config/fbj-mcp/google-ads python ~/.config/fbj-mcp/google-ads/login.py
+```
+
+---
+
 ## SSH and GPG keys
 
 **No private keys are in this repo, and none should ever be.** Only the config

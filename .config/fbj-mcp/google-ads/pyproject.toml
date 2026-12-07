@@ -1,0 +1,5 @@
+[project]
+name = "fbj-google-ads"
+version = "0"
+requires-python = "==3.13.*"
+dependencies = ["google-ads-mcp==0.0.6", "google-auth-oauthlib"]
