@@ -118,6 +118,8 @@
 
   programs.jq.enable = true;
 
+  programs.rclone.enable = true;
+
   programs.fzf = {
     enable = true;
     # Adds Ctrl-R history search and Ctrl-T file search to zsh.
