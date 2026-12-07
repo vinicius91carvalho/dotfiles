@@ -51,6 +51,10 @@
     # data, so lint never ran on a work repo; 2.14.0 from nixpkgs does.
     golangci-lint
 
+    # `aws ssm start-session` needs it: find-best-job reaches its production
+    # database through a Systems Manager port forward, with no SSH port open.
+    ssm-session-manager-plugin
+
     # Patched font with icon glyphs. The nvim UI (file icons, statusline
     # separators) and starship both need a Nerd Font to render properly.
     nerd-fonts.hack
