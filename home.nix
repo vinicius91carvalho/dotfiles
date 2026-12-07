@@ -74,6 +74,23 @@
       assets: false
   '';
 
+  home.file.".local/bin/fbj-meta-ads-mcp" = {
+    executable = true;
+    text = ''
+      #!/bin/sh
+      set -eu
+      token_file="$HOME/.config/fbj-meta-mcp/token"
+      if [ ! -s "$token_file" ]; then
+        echo "fbj-meta-ads-mcp: no token in $token_file" >&2
+        exit 1
+      fi
+      API_ACCESS_TOKEN="$(tr -d '[:space:]' < "$token_file")"
+      export API_ACCESS_TOKEN
+      exec /opt/homebrew/bin/uvx --exclude-newer 2026-12-08T00:00:00Z --from mcp-proxy==0.15.2 \
+        mcp-proxy --transport streamablehttp https://mcp.facebook.com/ads
+    '';
+  };
+
   home.sessionVariables = {
     EDITOR = "nvim";
   };
