@@ -9,7 +9,7 @@ target = root / "gcloud/application_default_credentials.json"
 creds = InstalledAppFlow.from_client_secrets_file(
     str(root / "oauth-client.json"),
     scopes=["https://www.googleapis.com/auth/adwords"],
-).run_local_server(open_browser=False, access_type="offline", prompt="consent")
+).run_local_server(port=0, open_browser=False, access_type="offline", prompt="consent")
 data = {
     "type": "authorized_user",
     "client_id": creds.client_id,
