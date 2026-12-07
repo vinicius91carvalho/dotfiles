@@ -46,6 +46,7 @@
     tree
     wget
     postgresql
+    google-cloud-sdk
 
     # The `go install` copy in ~/go/bin (2.12.2) cannot read Go 1.27.3's export
     # data, so lint never ran on a work repo; 2.14.0 from nixpkgs does.
@@ -63,6 +64,15 @@
   # Links fonts from home.packages into ~/Library/Fonts and generates
   # fontconfig, so both macOS apps and CLI tools can see them.
   fonts.fontconfig.enable = true;
+
+  home.file.".config/fbj-google-mcp/ads-tools.yaml".text = ''
+    namespaces:
+      customers: true
+      search: true
+      metadata: true
+      labels: false
+      assets: false
+  '';
 
   home.sessionVariables = {
     EDITOR = "nvim";
