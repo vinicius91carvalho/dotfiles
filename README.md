@@ -954,8 +954,8 @@ npm ci --prefix ~/.config/fbj-mcp/chrome
 ```
 
 The Google Ads sign-in asks for the `adwords` scope only. `gcloud` refuses a
-sign-in without `cloud-platform`, so use this instead and open the link it
-prints:
+sign-in without `cloud-platform`, so use this instead. It opens the browser and
+prints the granted scopes:
 
 ```bash
 uv run --frozen --project ~/.config/fbj-mcp/google-ads python ~/.config/fbj-mcp/google-ads/login.py
