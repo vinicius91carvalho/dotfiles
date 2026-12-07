@@ -184,6 +184,7 @@
       # this cask cannot take the config with it the way claude-code's zap can.
       "codex"
       "antigravity-cli"
+      "muse-code"
       # No Codex desktop app here on purpose. There were two casks for it and
       # neither was worth declaring: `codex-app` is marked deprecated and
       # discontinued and is set to be disabled on 2027-07-12, and its pinned
