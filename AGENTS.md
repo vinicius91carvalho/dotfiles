@@ -137,7 +137,12 @@ It points, it does not repeat: one line per item, with a `[[link]]` to the note 
 
 ## Models and effort
 
-- Always the newest Opus and the newest Sonnet.
-- Planning: Opus, effort high. A very complex project: Opus, effort xhigh.
-- General implementation: Sonnet, effort high, or xhigh when the change needs more thought.
-- Hard or complex implementation: Opus, effort high.
+- Only the newest Opus and the newest Sonnet. No Fable, no Haiku. Why: Fable costs twice Opus per token, and cost and quota matter (my call, 2026-12-09).
+- Effort aims at cost and quality together: high where a miss ships a bug or a wrong verdict, lean everywhere else.
+- Opus, effort high: work that must find what nobody listed - review, design, root cause, planning, a production release - and every check a change passes before it merges or deploys.
+- Opus, effort medium: work a written recipe or policy already decides, steering written steps, writing for people from facts already gathered.
+- Sonnet, effort high: mechanical work a command checks, and general implementation.
+- Opus, effort high: hard implementation - money or a critical path, a state machine, two or more services, a design choice left open, or a Sonnet round that came back red.
+- No xhigh or max. Start lean and raise one level only after a real miss traced to that level, written down next to the rule that set it.
+- Every subagent call names its model and its effort. Without them it runs on the default, and Opus defaults to medium.
+- A skill or agent file pins the full model id (`claude-opus-5-5`), never a bare alias that drifts to the next model.
