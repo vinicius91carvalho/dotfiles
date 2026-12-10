@@ -49,7 +49,7 @@ TLDR: lessons from running six bots on one product (production health, marketing
 
 ## One shared machine
 
-- One heavy job at a time across all bots (gate, e2e, Docker, browsers, builds, renders). They go through one lock with a fair queue, which admits by measured free memory, not load average, and an alarm for a holder that never unlocks. Two at once ran the machine out of memory and it had to be reset.
+- Heavy jobs (gate, e2e, Docker, browsers, builds, renders) go through one lock with a fair queue. It admits by measured free memory, not load average: at most two heavy jobs, and only when memory leaves room. An alarm flags a holder that never unlocks. Heavy jobs with no memory check ran the machine out of memory and it had to be reset.
 - Without the lock, bots sat idle in deadlocks and nobody noticed for hours.
 - Light work (typecheck, lint, unit tests) runs outside the lock.
 - Keep a quiet window for the daily routine. Leave nothing running after a job. Trim Docker build cache, images and package caches, never what a running job uses.
