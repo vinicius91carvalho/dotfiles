@@ -52,6 +52,7 @@ TLDR: lessons from running six bots on one product (production health, marketing
 - Heavy jobs (gate, e2e, Docker, browsers, builds, renders) go through one lock with a fair queue. It admits by measured free memory, not load average: at most two heavy jobs, and only when memory leaves room. An alarm flags a holder that never unlocks. Heavy jobs with no memory check ran the machine out of memory and it had to be reset.
 - Without the lock, bots sat idle in deadlocks and nobody noticed for hours.
 - Light work (typecheck, lint, unit tests) runs outside the lock.
+- Never `launchctl submit`. It makes a keep-alive job that launchd restarts forever: a one-time "sleep 12; open -a Orca" ran 21,660 times in three days and kept pulling the owner's screen to Orca. A later one-off is an automation, or `nohup sh -c '...' >/dev/null 2>&1 &`. Claude Code settings deny the command.
 - Keep a quiet window for the daily routine. Leave nothing running after a job. Trim Docker build cache, images and package caches, never what a running job uses.
 - Usage limits: when every worker hits the account limit at once, someone must handle the escalations. A release once stalled mid-gate for 4.5 hours this way.
 

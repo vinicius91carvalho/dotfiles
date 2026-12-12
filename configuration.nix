@@ -255,7 +255,6 @@
       _HIHideMenuBar = true; # auto-hide the menu bar
       NSAutomaticCapitalizationEnabled = true;
       NSAutomaticPeriodSubstitutionEnabled = true;
-      AppleSpacesSwitchOnActivate = false;
     };
 
     dock = {

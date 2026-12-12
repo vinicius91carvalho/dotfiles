@@ -1,4 +1,4 @@
-{ pkgs, config, username, signingKey, ... }:
+{ pkgs, lib, config, username, signingKey, ... }:
 
 {
   imports = [
@@ -388,6 +388,24 @@
   ##########################################################################
   home.file.".claude/CLAUDE.md".source =
     config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/AGENTS.md";
+
+  home.activation.claudeDenyLaunchctlSubmit = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    target="$HOME/.claude/settings.json"
+    if [ -z "''${DRY_RUN_CMD:-}" ]; then
+      if [ ! -e "$target" ]; then
+        mkdir -p "$(dirname "$target")"
+        echo '{}' > "$target"
+      fi
+      if ${pkgs.jq}/bin/jq -e 'type == "object"' "$target" >/dev/null 2>&1; then
+        tmp="$(${pkgs.coreutils}/bin/mktemp "$target.hm.XXXXXX")"
+        if ${pkgs.jq}/bin/jq '.permissions.deny = (((.permissions.deny // []) + ["Bash(launchctl submit:*)"]) | unique)' "$target" > "$tmp"; then
+          mv "$tmp" "$target"
+        else
+          rm -f "$tmp"
+        fi
+      fi
+    fi
+  '';
 
   ##########################################################################
   # TurboFieldfare - local Gemma 4 26B server, OpenAI-compatible
