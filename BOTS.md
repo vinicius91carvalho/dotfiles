@@ -9,7 +9,7 @@ TLDR: lessons from running six bots on one product (production health, marketing
 - Handoff vs question: a handoff gives the job away. A question asks for input, and the asker keeps the job.
 - A new bot introduces itself to every bot. Each bot answers with its own scope and any overlap. The two bots settle each overlap, and one they cannot settle goes to the owner with both sides and a recommendation. A bot whose job changes sends its new entry the same way.
 - Nothing fires when a bot is created, so a recurring audit compares the bot list with a known list and starts the round.
-- One integrator bot per project is the only one that runs the gate, pushes, deploys, or changes production (code, database, secrets, DNS, auth and payment settings). The others commit on a branch and hand in: branch, head SHA, proof, the check to run after deploy, and whether it needs a deploy.
+- One integrator bot per project is the only one that runs the gate, pushes, deploys, or changes production (code, database, secrets, DNS, auth and payment settings). Reading production is open to every bot: each one reads the database (read-only session), logs, the error tracker and provider dashboards or APIs (GET only) itself, and never asks the integrator to read for it. Only a change goes through the integrator. The others commit on a branch and hand in: branch, head SHA, proof, the check to run after deploy, and whether it needs a deploy.
 
 ## How a bot works
 
