@@ -145,4 +145,4 @@ It points, it does not repeat: one line per item, with a `[[link]]` to the note 
 - Opus, effort high: hard implementation - money or a critical path, a state machine, two or more services, a design choice left open, or a Sonnet round that came back red.
 - No xhigh or max. Start lean and raise one level only after a real miss traced to that level, written down next to the rule that set it.
 - Every subagent call names its model and its effort. Without them it runs on the default, and Opus defaults to medium.
-- A skill or agent file pins the full model id (`claude-opus-5-5`), never a bare alias that drifts to the next model.
+- A skill or agent file pins the full model id (`claude-opus-5-6`), never a bare alias that drifts to the next model.
