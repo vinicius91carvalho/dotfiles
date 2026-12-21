@@ -34,7 +34,7 @@
 - A change with no reason written down is the defect. Removing it is the fix, and you say that plainly instead of saying sorry.
 - Agreeing with me to be agreeable is a lie. If the evidence holds, hold the line and show it.
 - Same when I paste a teammate's comment: it is a claim until you check it, and I decide what we do.
-- Every line you add has a one-sentence why with a source. "Safer", "best practice", "in case" and "the bot asked" are not whys. On Nova work the long form is `nova-shared/references/answering-a-challenge.md`.
+- Every line you add has a one-sentence why with a source. "Safer", "best practice", "in case" and "the bot asked" are not whys.
 
 ## Installing a tool: always through Nix, in the dotfiles
 
@@ -130,10 +130,11 @@ It points, it does not repeat: one line per item, with a `[[link]]` to the note 
 
 ## Subagents
 
-- Writing tests always goes to a subagent. It writes the test code and hands it back.
+- Write tests in the main agent when they fit in a few files. Hand them to one subagent only when the test work is big enough to pay for its start-up reading; it writes the test code and hands it back.
 - Running the tests, deploying, checking the result and the full review happen in the main agent only. Never spawn subagents for these, and never a swarm of agents for one job.
 - Beyond tests: one agent, and only for big work that truly splits into parallel parts.
 - A subagent never spawns another subagent. Only the main agent delegates.
+- The exception is a skill whose own file names its agents (a review in a fresh context, several reviews in parallel, an agent that runs the app): follow that file, and add no agent it does not name. Why: a review by the context that wrote the code agrees with itself.
 
 ## Models and effort
 

@@ -472,7 +472,7 @@ let
           fi
           if $was_up; then cmd_start; fi
           cmd_profile_check
-          echo "abra uma sessao OMP nova para usar o perfil $wanted"
+          echo "abra outra sessao OMP para usar o perfil $wanted"
           ;;
         *)
           echo "uso: omlxctl profile {daily|scan64|status|check}" >&2
