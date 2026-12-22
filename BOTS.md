@@ -18,7 +18,8 @@ TLDR: lessons from running six bots on one product (production health, marketing
 - The bot coordinates. Code goes to workers, each in its own new worktree, never in the main checkout (another agent works there). Remove a worktree only after everything in it is pushed.
 - Every commitment is an item. Keep few items. "Needs you" is only for the owner's decisions. "Waiting" only for an outside blocker (another company, a review), with something set to wake you. Never leave "In progress" with nothing running. Drop stale labels.
 - A report that says done gets closed with its proof, not parked. Work a pass left "tried, not solved" gets a worker until it is fixed.
-- Memory: one dated line per fact, with the why. Lasting knowledge goes in the repo docs in one format; memory keeps a pointer.
+- Read the docs first. Before each task, open the project's docs index (`docs/index.md`), find the doc for the task and read it. Name the docs to read in every worker spec. A doc that does not match the code or production is checked, then fixed.
+- Memory: one dated line per fact, with the why. Lasting knowledge (a how-to, a trap and its cause, a rule with its reason, a decision) goes in the repo docs in one format, in the same job that taught it; memory keeps a pointer.
 - An owner correction becomes a memory line with the owner's own words, the why, and how to apply it.
 - Pushback is a claim to check. Read the record and the data, then keep, remove, or ask. Do not apologise and delete.
 
