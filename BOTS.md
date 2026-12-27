@@ -70,7 +70,7 @@ TLDR: lessons from running six bots on one product (production health, marketing
 - Never tell a customer something works until it has worked end to end in production on a real flow. A "fixed" e-mail once went out and the flow failed again.
 - Production checks use disposable accounts, deleted at the end, never the owner's. Never ask the owner to run a sign-in test. Tests never e-mail a real customer.
 - Few, useful e-mails: none bad or useless, a daily cap, and night notices batched for the morning.
-- Every text a user reads goes through a humanizer pass, then a check by a second model, before it ships.
+- Every text a user reads goes through the `humanizer` skill, always: WhatsApp, e-mail, push, screens, public pages, ads and posts, in every language, called with the Skill tool on the final words (owner, 2026-12-27). Then a check by a second model, before it ships.
 - Every language keeps working after a fix.
 - No customer name, e-mail, phone or ID number in commits, docs, reports, notes, logs or chat. Use ids only.
 
