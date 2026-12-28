@@ -13,6 +13,7 @@
     # (config.toml, an instructions link and two activation scripts), and that
     # reads better together than scattered through this file.
     ./codex.nix
+    ./skills.nix
 
     # The Android SDK, emulators and Bubblewrap for find-best-job's Android
     # app. Its own file because most of it is one activation step that

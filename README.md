@@ -184,6 +184,8 @@ grep -rn "vinicius91carvalho" --include="*.nix" .
 | `codex.nix` | Codex, and the MCP servers both it and Claude Code use |
 | `local-llm.nix` | The local LLM server, on machines with more than 32 GB |
 | `android.nix` | Android SDK, emulators and Bubblewrap for the find-best-job app |
+| `skills.nix` | Links `skills/` into Claude Code, Codex and Antigravity |
+| `skills/` | My own agent skills: `go-implementer` and `go-reviewer`, for any Go project |
 | `.config/` | Config directories, mirroring `~/.config` (nvim) |
 | `rebuild.sh` | Applies everything |
 
@@ -197,6 +199,7 @@ rebuild.sh → darwin-rebuild switch --impure --flake ~/.dotfiles#mac
                      ├── nix-homebrew       → owns the Homebrew install
                      └── home-manager       → home.nix, my dotfiles
                            ├── codex.nix    → the coding agents
+                           ├── skills.nix   → my agent skills
                            ├── local-llm.nix
                            └── android.nix  → Android SDK and emulators
 ```
@@ -818,6 +821,19 @@ Server commands are written as absolute paths for the desktop app's sake. A
 GUI app is launched by launchd, not by a login shell, so the PATH it hands an
 MCP server is whatever the app chooses to build - and when a bare name does not
 resolve there, the only symptom is a server showing as failed.
+
+Two skills of my own live in `skills/` and work in any Go project:
+`/go-implementer <what to build>` writes the change test first, and
+`/go-reviewer [branch | PR url | path]` reviews it in a fresh context without
+editing. To use them on a machine without this config:
+
+```bash
+git clone --depth 1 https://github.com/vinicius91carvalho/dotfiles /tmp/dotfiles
+mkdir -p ~/.claude/skills && cp -R /tmp/dotfiles/skills/go-* ~/.claude/skills/
+```
+
+`skills.nix` sets the Claude Code link with `mkDefault`, so an overlay that
+brings its own skills directory wins and links these two inside it.
 
 Skills work the other way round. Claude Code gets one symlink for the whole
 skills directory; Codex gets one symlink per skill, because it follows a linked
